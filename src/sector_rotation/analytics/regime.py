@@ -49,9 +49,13 @@ def _read_vix(vix_df: Optional[pd.DataFrame]) -> Tuple[float, float]:
 def _read_tnx(tnx_df: Optional[pd.DataFrame]) -> Tuple[float, float]:
     if tnx_df is None or len(tnx_df) < 2:
         return 0.0, 0.0
-    # Yahoo Finance reports ^TNX as yield * 10 (e.g. 42.5 => 4.25%)
-    yield_pct = round(float(tnx_df["Close"].iloc[-1]) / 10.0, 2)
-    prev_pct = float(tnx_df["Close"].iloc[-2]) / 10.0
+    raw_curr = float(tnx_df["Close"].iloc[-1])
+    raw_prev = float(tnx_df["Close"].iloc[-2])
+    # Newer yfinance versions report ^TNX directly in percent (e.g. 4.55),
+    # while some feeds report yield * 10 (e.g. 45.5).
+    divisor = 10.0 if raw_curr > 20.0 else 1.0
+    yield_pct = round(raw_curr / divisor, 2)
+    prev_pct = raw_prev / divisor
     change_bps = round((yield_pct - prev_pct) * 100.0, 1)
     return yield_pct, change_bps
 

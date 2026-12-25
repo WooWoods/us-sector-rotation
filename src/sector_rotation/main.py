@@ -122,8 +122,17 @@ def run_pipeline(
     render_rrg_chart(sector_rrg, trade_date, chart_path)
 
     image_key: Optional[str] = None
-    if not dry_run and cfg.app_id and cfg.app_secret:
+    if dry_run:
+        statuses.append(SourceStatus("图片", False, "dry-run跳过"))
+    elif not (cfg.app_id and cfg.app_secret):
+        logger.info("FEISHU_APP_ID/SECRET not set; sending text-only card.")
+        statuses.append(SourceStatus("图片", False, "未配置App凭证"))
+    else:
         image_key = upload_image_to_feishu(chart_path, cfg.app_id, cfg.app_secret)
+        if image_key:
+            statuses.append(SourceStatus("图片", True))
+        else:
+            statuses.append(SourceStatus("图片", False, "上传失败"))
 
     payload = build_feishu_card_payload(
         report=report,

@@ -70,3 +70,20 @@ def test_compute_regime_snapshot_missing_macro_degrades_to_zero() -> None:
     assert snap.vix_level == 0.0
     assert snap.tnx_yield_pct == 0.0
     assert snap.card_color == "blue"
+
+
+def test_compute_regime_snapshot_handles_direct_pct_tnx() -> None:
+    n = 30
+    tnx = np.full(n, 4.55)
+    tnx[-1] = 4.60
+    bars = {
+        "SPY": _series_df(np.linspace(100.0, 101.0, n)),
+        "RSP": _series_df(np.linspace(100.0, 100.5, n)),
+        "QQQ": _series_df(np.linspace(100.0, 101.5, n)),
+        "IWM": _series_df(np.linspace(100.0, 100.2, n)),
+        "^TNX": _series_df(tnx),
+    }
+    benchmarks = {"spy": "SPY", "rsp": "RSP", "qqq": "QQQ", "iwm": "IWM", "tnx": "^TNX"}
+    snap = compute_regime_snapshot(benchmarks, bars)
+    assert snap.tnx_yield_pct == pytest.approx(4.60, abs=0.01)
+    assert snap.tnx_change_bps == pytest.approx(5.0, abs=0.1)
