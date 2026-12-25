@@ -46,7 +46,9 @@ def _regime() -> RegimeSnapshot:
     )
 
 
-def _sector(symbol: str, quadrant: str, prev: str, x: float, y: float) -> SectorRRGResult:
+def _sector(
+    symbol: str, quadrant: str, prev: str, x: float, y: float
+) -> SectorRRGResult:
     return SectorRRGResult(
         symbol=symbol,
         name="工业" if symbol == "XLI" else "科技",
@@ -176,7 +178,8 @@ def test_upload_image_success_and_degrade(tmp_path: Path) -> None:
             assert kwargs["headers"]["Authorization"] == "Bearer tok123"
             return _OkResp({"code": 0, "data": {"image_key": "img_key_9"}})
 
-    assert upload_image_to_feishu(img, "id", "secret", session=_OkSession()) == "img_key_9"
+    key = upload_image_to_feishu(img, "id", "secret", session=_OkSession())
+    assert key == "img_key_9"
 
     class _BadSession:
         def post(self, *args: Any, **kwargs: Any) -> Any:

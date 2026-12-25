@@ -9,7 +9,12 @@ import pytest
 
 from sector_rotation.config import load_settings
 from sector_rotation.main import parse_args, run_pipeline
-from sector_rotation.models import AppSettings, EtfFlowResult, FinvizResult, SourceStatus
+from sector_rotation.models import (
+    AppSettings,
+    EtfFlowResult,
+    FinvizResult,
+    SourceStatus,
+)
 
 
 def _mock_bars(

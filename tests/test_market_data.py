@@ -48,7 +48,8 @@ def test_fetch_ohlcv_batch_uses_exponential_backoff_on_rate_limit(
     monkeypatch,
 ) -> None:
     sleeps: list[float] = []
-    monkeypatch.setattr("sector_rotation.fetchers.market_data.time.sleep", sleeps.append)
+    sleep_target = "sector_rotation.fetchers.market_data.time.sleep"
+    monkeypatch.setattr(sleep_target, sleeps.append)
     attempts = {"count": 0}
 
     def flaky_download(*args, **kwargs):
