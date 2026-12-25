@@ -48,6 +48,8 @@ class AppSettings:
     app_secret: Optional[str]
     universe_path: Path
     output_dir: Path
+    alpaca_api_key: Optional[str] = None
+    alpaca_secret_key: Optional[str] = None
 
 
 @dataclass(frozen=True)

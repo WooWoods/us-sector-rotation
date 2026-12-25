@@ -56,4 +56,10 @@ def load_settings(
         app_secret=_clean_env("FEISHU_APP_SECRET"),
         universe_path=universe_path or (DEFAULT_ROOT / "config" / "universe.json"),
         output_dir=output_dir or (DEFAULT_ROOT / "output"),
+        alpaca_api_key=(
+            _clean_env("APCA_API_KEY_ID") or _clean_env("ALPACA_API_KEY")
+        ),
+        alpaca_secret_key=(
+            _clean_env("APCA_API_SECRET_KEY") or _clean_env("ALPACA_SECRET_KEY")
+        ),
     )

@@ -62,6 +62,8 @@ PYTHONPATH=src python -m sector_rotation.main --dry-run --force
    | `FEISHU_WEBHOOK_SECRET` | 可选 | 机器人加签密钥（开启签名校验时填写） |
    | `FEISHU_APP_ID` | 可选 | 飞书自建应用 App ID（用于上传 RRG 图片） |
    | `FEISHU_APP_SECRET` | 可选 | 飞书自建应用 App Secret |
+   | `APCA_API_KEY_ID` | 推荐 | Alpaca API Key（Yahoo 限流时自动切换为 Alpaca IEX 备选行情） |
+   | `APCA_API_SECRET_KEY` | 推荐 | Alpaca Secret Key（与 `APCA_API_KEY_ID` 成对配置） |
 
 3. 打开仓库 **Actions** 标签页，选择 `Daily US Sector Rotation`，点击 `Run workflow`。建议先勾选 `dry_run` 验证流水线能跑通并下载 Artifact 查看卡片 JSON，再取消勾选进行真实推送。
 

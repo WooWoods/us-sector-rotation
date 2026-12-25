@@ -174,3 +174,43 @@ def test_parse_args_defaults_and_flags() -> None:
     assert flagged.dry_run is True
     assert flagged.force is True
     assert str(flagged.output_dir) == "out"
+
+
+def test_run_pipeline_falls_back_to_alpaca_on_yahoo_error(
+    monkeypatch, tmp_path: Path
+) -> None:
+    settings = AppSettings(
+        webhook_url=None,
+        webhook_secret=None,
+        app_id=None,
+        app_secret=None,
+        universe_path=_settings(tmp_path).universe_path,
+        output_dir=tmp_path,
+        alpaca_api_key="apca_key",
+        alpaca_secret_key="apca_sec",
+    )
+
+    def yahoo_rate_limited(symbols):
+        raise RuntimeError("Failed to fetch market data: 429")
+
+    monkeypatch.setattr("sector_rotation.main.fetch_ohlcv_batch", yahoo_rate_limited)
+    monkeypatch.setattr(
+        "sector_rotation.main.fetch_alpaca_bars",
+        lambda symbols, key, sec: _mock_bars(
+            [s for s in symbols if not s.startswith("^")]
+        ),
+    )
+    monkeypatch.setattr(
+        "sector_rotation.main.fetch_finviz_industries",
+        lambda: FinvizResult(status=SourceStatus("Finviz", False, "mocked")),
+    )
+    monkeypatch.setattr(
+        "sector_rotation.main.fetch_etf_flows",
+        lambda symbols: EtfFlowResult(status=SourceStatus("ETF申赎", False, "mocked")),
+    )
+
+    code = run_pipeline(dry_run=True, force=True, settings=settings)
+    assert code == 0
+    assert (tmp_path / "rrg_chart.png").exists()
+    card_text = (tmp_path / "feishu_card.json").read_text(encoding="utf-8")
+    assert "Alpaca备选" in card_text

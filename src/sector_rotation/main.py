@@ -12,6 +12,7 @@ from sector_rotation.analytics.regime import compute_regime_snapshot
 from sector_rotation.analytics.rrg import compute_sector_rrg
 from sector_rotation.charting.rrg_plot import render_rrg_chart
 from sector_rotation.config import load_settings, load_universe
+from sector_rotation.fetchers.alpaca_data import fetch_alpaca_bars
 from sector_rotation.fetchers.etf_flows import fetch_etf_flows
 from sector_rotation.fetchers.finviz_groups import fetch_finviz_industries
 from sector_rotation.fetchers.market_data import fetch_ohlcv_batch
@@ -58,7 +59,23 @@ def run_pipeline(
     universe = load_universe(cfg.universe_path)
     spy_symbol = universe.benchmarks["spy"]
 
-    bars = fetch_ohlcv_batch(universe.all_symbols())
+    all_symbols = universe.all_symbols()
+    market_source = "Yahoo"
+    try:
+        bars = fetch_ohlcv_batch(all_symbols)
+    except RuntimeError as exc:
+        if cfg.alpaca_api_key and cfg.alpaca_secret_key:
+            logger.warning(
+                "Yahoo market fetch failed (%s); falling back to Alpaca IEX.",
+                exc,
+            )
+            bars = fetch_alpaca_bars(
+                all_symbols, cfg.alpaca_api_key, cfg.alpaca_secret_key
+            )
+            market_source = "Alpaca备选"
+        else:
+            raise
+
     if spy_symbol not in bars or bars[spy_symbol].empty:
         raise RuntimeError(f"Benchmark '{spy_symbol}' bars missing")
 
@@ -85,7 +102,7 @@ def run_pipeline(
     etf_flows_res = fetch_etf_flows([sec.symbol for sec in universe.sectors])
 
     statuses: List[SourceStatus] = [
-        SourceStatus("行情", True, f"{len(sector_rrg)}板块"),
+        SourceStatus(f"行情({market_source})", True, f"{len(sector_rrg)}板块"),
         finviz_res.status,
         etf_flows_res.status,
     ]
