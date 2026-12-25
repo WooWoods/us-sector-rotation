@@ -42,3 +42,43 @@ def test_fetch_ohlcv_batch_retries_and_raises_on_persistent_error() -> None:
             ["SPY"], max_retries=3, retry_delay=0.0, downloader=failing_download
         )
     assert attempts["count"] == 3
+
+
+def test_fetch_ohlcv_batch_uses_exponential_backoff_on_rate_limit(
+    monkeypatch,
+) -> None:
+    sleeps: list[float] = []
+    monkeypatch.setattr("sector_rotation.fetchers.market_data.time.sleep", sleeps.append)
+    attempts = {"count": 0}
+
+    def flaky_download(*args, **kwargs):
+        attempts["count"] += 1
+        if attempts["count"] < 3:
+            raise RuntimeError("429 Too Many Requests")
+        return _mock_multiindex_frame()
+
+    result = fetch_ohlcv_batch(
+        ["SPY", "XLK"], max_retries=3, retry_delay=10.0, downloader=flaky_download
+    )
+    assert "SPY" in result
+    assert attempts["count"] == 3
+    # Backoff doubles: 10s, then 20s (jitter adds up to 25% on top)
+    assert len(sleeps) == 2
+    assert 10.0 <= sleeps[0] <= 12.5
+    assert 20.0 <= sleeps[1] <= 25.0
+
+
+def test_fetch_ohlcv_batch_recovers_after_transient_failure() -> None:
+    attempts = {"count": 0}
+
+    def flaky_download(*args, **kwargs):
+        attempts["count"] += 1
+        if attempts["count"] == 1:
+            raise RuntimeError("transient")
+        return _mock_multiindex_frame()
+
+    result = fetch_ohlcv_batch(
+        ["SPY", "XLK"], max_retries=3, retry_delay=0.0, downloader=flaky_download
+    )
+    assert "SPY" in result and "XLK" in result
+    assert attempts["count"] == 2
