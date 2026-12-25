@@ -1,0 +1,41 @@
+{
+  "benchmarks": {
+    "spy": "SPY",
+    "rsp": "RSP",
+    "qqq": "QQQ",
+    "iwm": "IWM",
+    "vix": "^VIX",
+    "tnx": "^TNX"
+  },
+  "sectors": [
+    {"symbol": "XLK", "name": "科技", "short_label": "XLK · Tech"},
+    {"symbol": "XLF", "name": "金融", "short_label": "XLF · Fin"},
+    {"symbol": "XLV", "name": "医疗", "short_label": "XLV · Health"},
+    {"symbol": "XLE", "name": "能源", "short_label": "XLE · Energy"},
+    {"symbol": "XLI", "name": "工业", "short_label": "XLI · Ind"},
+    {"symbol": "XLY", "name": "可选消费", "short_label": "XLY · Disc"},
+    {"symbol": "XLP", "name": "必选消费", "short_label": "XLP · Stap"},
+    {"symbol": "XLU", "name": "公用事业", "short_label": "XLU · Util"},
+    {"symbol": "XLB", "name": "原材料", "short_label": "XLB · Mat"},
+    {"symbol": "XLRE", "name": "房地产", "short_label": "XLRE · RE"},
+    {"symbol": "XLC", "name": "通讯服务", "short_label": "XLC · Comm"}
+  ],
+  "themes": [
+    {"symbol": "SMH", "name": "半导体", "short_label": "SMH"},
+    {"symbol": "IGV", "name": "软件", "short_label": "IGV"},
+    {"symbol": "HACK", "name": "网络安全", "short_label": "HACK"},
+    {"symbol": "XBI", "name": "生物科技", "short_label": "XBI"},
+    {"symbol": "KRE", "name": "区域银行", "short_label": "KRE"},
+    {"symbol": "ITA", "name": "国防军工", "short_label": "ITA"},
+    {"symbol": "URA", "name": "核电铀矿", "short_label": "URA"},
+    {"symbol": "PAVE", "name": "电力基建", "short_label": "PAVE"},
+    {"symbol": "XHB", "name": "住宅建筑", "short_label": "XHB"},
+    {"symbol": "XRT", "name": "零售", "short_label": "XRT"},
+    {"symbol": "GDX", "name": "黄金矿业", "short_label": "GDX"},
+    {"symbol": "COPX", "name": "铜矿", "short_label": "COPX"},
+    {"symbol": "OIH", "name": "油服", "short_label": "OIH"},
+    {"symbol": "TAN", "name": "清洁能源", "short_label": "TAN"},
+    {"symbol": "KWEB", "name": "中概互联", "short_label": "KWEB"},
+    {"symbol": "BITO", "name": "加密概念", "short_label": "BITO"}
+  ]
+}
