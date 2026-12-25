@@ -1,0 +1,1 @@
+"""Matplotlib chart rendering utilities."""
